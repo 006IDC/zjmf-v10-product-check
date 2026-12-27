@@ -1,0 +1,52 @@
+<?php
+use addon\six_product_check\logic\Inspection;
+require __DIR__.'/../public/plugins/addon/six_product_check/logic/Inspection.php';
+function check($ok,$what) {
+    if (!$ok) { throw new RuntimeException($what); }
+    echo "OK $what\n";
+}
+$p=['id'=>1,'name'=>'演示商品','stock_control'=>0,'qty'=>0,'price'=>'26.00','pay_type'=>'recurring_prepayment','module'=>'example_extension'];
+$missing=['missing'=>'未核实扩展配置'];
+$r=Inspection::evaluate($p,$missing);
+check($r['module']==='other' && $r['level']==='unknown','unrecognized extensions get only generic checks and label');
+$p['stock_control']=1;
+$r=Inspection::evaluate($p,$missing);
+check($r['level']==='block' && count($r['issues'])===2,'generic stock check still applies');
+$p['qty']=2;
+check(Inspection::evaluate($p,$missing)['level']==='unknown','restocking cannot verify external inventory');
+$p['module']='upstream';
+check(Inspection::evaluate($p,$missing)['module']==='upstream','proxy product label');
+$p['module']='mf_cloud';
+$r=Inspection::evaluate($p,['cycles'=>4,'usable'=>false]);
+check($r['level']==='block' && strpos($r['issues'][0]['reason'],'4')!==false,'four durations, no usable ratio');
+$p['module']='mf_dcim';
+check(Inspection::evaluate($p,['cycles'=>0,'usable'=>false])['level']==='block','missing recurring cycle');
+$p['module']='idcsmart_common';
+$p['qty']=0; $p['stock_control']=0; $p['pay_type']='free'; $p['price']=0;
+check(Inspection::evaluate($p,[])['level']==='ok','free without stock control');
+$p['stock_control']=1;
+check(Inspection::evaluate($p,[])['level']==='block','zero inventory under control');
+$p['qty']=-1;
+check(Inspection::evaluate($p,[])['level']==='block','negative inventory under control');
+$p['stock_control']=0;
+$p['pay_type']='onetime';
+check(Inspection::evaluate($p,[])['level']==='warn','zero display price is not a purchase block');
+$p['price']='26.00';
+check(Inspection::evaluate($p,['commonMissing'=>true])['level']==='warn','missing onetime pricing');
+$p['pay_type']='recurring_prepayment';
+check(Inspection::evaluate($p,['cycles'=>1,'usable'=>true])['level']==='ok','valid recurring price');
+$p['group_hidden']=true;
+check(Inspection::evaluate($p,[])['level']==='warn','hidden ancestor');
+$p['group_hidden']=false;
+$p['pay_type']='';
+check(Inspection::evaluate($p,[])['level']==='warn','missing payment type');
+$p['pay_type']='recurring_prepayment';
+$p['price']=0;
+$r=Inspection::evaluate($p,['cycles'=>2,'usable'=>false]);
+check($r['level']==='block' && count($r['issues'])===2,'blocking cycle issue retains display price warning');
+$p['price']=26;
+check(Inspection::evaluate($p,['unbound'=>true])['level']==='block','missing common product binding');
+$r=Inspection::evaluate($p,['cycles'=>1,'usable'=>false,'natural'=>true]);
+check(strpos($r['issues'][0]['reason'],'自然月')!==false && strpos($r['issues'][0]['reason'],'比例')!==false,'explain the applicable calendar and ratio');
+check(Inspection::evaluate($p,['commonMissing'=>true,'cycles'=>1,'usable'=>true])['level']==='warn','missing pricing even with a valid recurring cycle');
+check(Inspection::evaluate($p,['cycles'=>1,'usable'=>true,'natural'=>true])['level']==='ok','selectable natural month');

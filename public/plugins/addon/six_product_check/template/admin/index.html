@@ -1,0 +1,93 @@
+<style>
+.spc .spc-head,.spc .spc-tools,.spc .spc-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spc .spc-head,.spc .spc-tools{justify-content:space-between}
+.spc .spc-head{margin-bottom:18px}.spc .spc-tools{margin:18px 0}
+.spc h2{font-size:18px;font-weight:600;margin:0 0 6px;line-height:26px}
+.spc .spc-note,.spc-detail .spc-note{color:var(--td-text-color-secondary);font-size:13px;line-height:22px}
+.spc .spc-search{width:260px;max-width:100%}.spc .spc-error{color:var(--td-error-color);margin:12px 0}
+.spc .spc-product,.spc-detail{overflow-wrap:anywhere;white-space:normal;line-height:22px}
+.spc .spc-foot{margin-top:16px}.spc .spc-empty{text-align:center;padding:58px 14px;line-height:32px}
+.spc-detail .spc-item{margin:18px 0;padding-top:14px;border-top:1px solid var(--td-component-border)}
+.spc-detail .spc-advice{margin-top:10px;padding:12px;background:var(--td-bg-color-secondarycontainer);border-radius:4px}
+.spc-detail h3{margin:0 0 8px;font-size:16px}.spc-detail p{margin:6px 0}
+.spc .spc-summary{min-width:0;word-break:break-word}
+@media (max-width: 767px) {
+  .spc .spc-head,.spc .spc-tools,.spc .spc-actions{gap:8px}
+  .spc .spc-search{width:100%}
+  .spc .t-table__content table,.spc .t-table__content tbody{display:block;width:100%!important;min-width:0!important}
+  .spc .t-table__content colgroup,.spc .t-table__content thead{display:none}
+  .spc .t-table__content tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start;padding:14px 0;border-top:1px solid var(--td-component-border)}
+  .spc .t-table__content tbody td{display:block;min-width:0;width:auto!important;padding:0;border:0;white-space:normal}
+  .spc .t-table__content tbody td:nth-child(even){text-align:right}
+  .spc .t-table__content tbody td[colspan]{grid-column:1/-1}
+  .spc-detail .t-radio-group{display:flex;flex-wrap:wrap;gap:4px;height:auto}
+  .spc-detail .t-radio-group .t-radio-button{padding:0 6px;font-size:13px;height:34px;flex:1 0 62px}
+  .spc-detail .t-radio-group .t-radio-group__bg-block{display:none}
+  .spc-detail .t-radio-group .t-radio-button.t-is-checked{background:var(--td-bg-color-container);color:var(--td-brand-color);border-radius:4px}
+}
+</style>
+<div id="content" class="spc" v-cloak>
+  <com-config>
+    <t-card class="list-card-container">
+      <div class="spc-head">
+        <div class="spc-summary">
+          <h2>商品巡检</h2>
+          <div class="spc-note">{{last}}　{{plan}}</div>
+        </div>
+        <div class="spc-actions">
+          <t-button theme="default" variant="outline" :disabled="busy" @click="load">刷新报告</t-button>
+          <t-button v-if="canPlan" theme="default" :disabled="busy || !!error" @click="draft=report.hours;settings=true">定时设置</t-button>
+          <t-button v-if="canScan" :loading="scanning" :disabled="busy" @click="scan">{{scanning?'已检查 '+done+' 件':report.running?'继续巡检':'立即巡检'}}</t-button>
+        </div>
+      </div>
+      <div v-if="error" class="spc-error" role="alert">{{error}}</div>
+      <div v-if="report.failedAt" class="spc-error" role="alert">定时巡检失败（{{new Date(report.failedAt*1000).toLocaleString('zh-CN',{hour12:false})}}），系统将在下次分钟任务重试。请检查数据库及任务日志。</div>
+      <div v-if="report.running" class="spc-note">新报告生成中，已检查 {{report.done}} 件。完成前保留上次结果。</div>
+      <div v-if="!report.finished && !error" class="spc-empty">
+        <h2>{{loading?'正在读取报告':'暂无完整报告'}}</h2>
+        <p v-if="!report.running">{{canScan?'点击「立即巡检」，检查未隐藏的主商品。':'请联系有执行权限的管理员发起巡检。'}}</p>
+      </div>
+      <template v-else-if="report.finished">
+        <t-tabs v-model="tab" @change="page=1">
+          <t-tab-panel v-for="t in tabs" :key="t.key" :value="t.key" :label="t.name+' '+t.count"></t-tab-panel>
+        </t-tabs>
+        <div class="spc-tools">
+          <div class="spc-note">检查本地商品配置，不修改价格和库存。实际可购性以订购页为准。</div>
+          <t-input v-model="query" class="spc-search" placeholder="搜索商品名称、ID 或问题" clearable @change="page=1"></t-input>
+        </div>
+        <t-table row-key="id" :data="visible" :columns="columns" :loading="busy" hover size="medium" empty="当前条件下没有商品">
+          <template #name="{row}"><div class="spc-product">{{row.name}}</div><div class="spc-note">#{{row.id}} · {{moduleName(row.module)}}</div></template>
+          <template #level="{row}"><t-tag :theme="themes[row.level]" variant="light">{{labels[row.level]}}</t-tag></template>
+          <template #issues="{row}"><div class="spc-product">{{row.issues.length?row.issues.map(i=>i.title).join('、'):'已检查项未发现异常'}}</div></template>
+          <template #action="{row}"><t-link theme="primary" @click="selected=row">查看详情</t-link></template>
+        </t-table>
+        <com-pagination :page="page" :limit="limit" :total="filtered.length" @page-change="paginate"></com-pagination>
+      </template>
+      <div class="spc-foot spc-note">范围为未隐藏的主商品。代理和未适配模块只查基础信息，巡检不会发起订单。</div>
+    </t-card>
+    <t-dialog header="巡检详情" :visible="!!selected" :footer="false" width="min(560px,94vw)" @close="selected=null">
+      <div v-if="selected" class="spc-detail">
+        <h3>{{selected.name}}</h3>
+        <p class="spc-note">商品 #{{selected.id}}　{{moduleName(selected.module)}}　{{last}}</p>
+        <div v-for="(issue,index) in selected.issues" :key="index" class="spc-item">
+          <t-tag :theme="themes[issue.level]" variant="light">{{issue.title}}</t-tag>
+          <p>{{issue.reason}}</p>
+          <div class="spc-advice"><strong>处理建议</strong><p>{{issue.fix}}</p></div>
+        </div>
+        <p v-if="!selected.issues.length">已检查项未发现异常。请在订购页确认实际报价及购买条件。</p>
+        <t-link v-if="canEdit" :href="productUrl(selected.id)" target="_blank" theme="primary">打开商品详情 ↗</t-link>
+      </div>
+    </t-dialog>
+    <t-dialog header="定时巡检" :visible.sync="settings" :close-on-overlay-click="false" width="min(480px,94vw)" :confirm-btn="{content:'保存设置',loading:saving}" @confirm="save" @cancel="settings=false">
+      <div class="spc-detail">
+        <p>巡检间隔</p>
+        <t-radio-group v-model="draft" variant="default-filled">
+          <t-radio-button v-for="h in [0,1,6,12,24]" :key="h" :value="h">{{h?h+' 小时':'关闭'}}</t-radio-button>
+        </t-radio-group>
+        <div class="spc-advice">依赖 V10 分钟任务。每分钟处理最多 40 件，按上次完成时间计算下一轮。结果仅在本页查看。</div>
+        <p class="spc-note">关闭后停止未完成的定时巡检，保留上次完整报告。</p>
+      </div>
+    </t-dialog>
+  </com-config>
+</div>
+<script src="/plugins/addon/six_product_check/template/admin/js/inspection.js"></script>
