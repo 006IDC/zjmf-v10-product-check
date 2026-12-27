@@ -1,5 +1,5 @@
 """Build deterministic archives from a clean export. No host code or user data."""
-import hashlib, json, re, sys, zipfile
+import hashlib, re, sys, zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 out=Path(sys.argv[1]).resolve()
@@ -30,8 +30,6 @@ def package(name,data):
     print(sha((out/name).read_bytes()),name)
 installed={key[len('public/plugins/'):]:val for key,val in files.items() if key.startswith(prefix)}
 assert b"'version'=>'1.0.0'" in installed['addon/'+app+'/SixProductCheck.php']
-manifest={'version':'1.0.0','files':{k:sha(b) for k,b in installed.items()}}
 package(app+'.zip',{k[6:]:b for k,b in installed.items()})
-installed['addon/'+app+'/v10-manifest.json']=json.dumps(manifest,sort_keys=True).encode()
 package(app+'-1.0.0.zip',installed)
 package('SixProductCheck-1.0.0-source.zip',{'SixProductCheck-1.0.0/'+k:b for k,b in files.items()})
