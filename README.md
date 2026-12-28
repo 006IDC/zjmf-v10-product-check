@@ -2,13 +2,13 @@
 
 找出已展示却可能无法购买的商品。管理员可以先看受阻项，再按商品查看原因和处理建议。商品和库存始终由 V10 及原模块管理。
 
-适用版本 **V10 10.7.5** · 应用版本 **1.0.0** · 应用标识 `SixProductCheck` · [MIT 许可](LICENSE)
+适用版本 **V10 10.7.5** · 应用版本 **1.0.1** · 应用标识 `SixProductCheck` · [MIT 许可](LICENSE)
 
-[智简魔方应用市场 #2855](https://my.idcsmart.com/shop/shop_detail.html?id=2855) · [下载首装包 1.0.0-r2](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.0-r2/six_product_check-1.0.0.zip) · [SHA-256 校验](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.0-r2/SHA256SUMS.txt) · [提交问题](https://github.com/006IDC/zjmf-v10-product-check/issues)
+[智简魔方应用市场 #2855](https://my.idcsmart.com/shop/shop_detail.html?id=2855) · [下载首装包 1.0.1](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.1/six_product_check-1.0.1.zip) · [SHA-256 校验](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.1/SHA256SUMS.txt) · [提交问题](https://github.com/006IDC/zjmf-v10-product-check/issues)
 
 首次安装可从应用市场获取，也可按下文手动安装 GitHub 首装包。两种方式任选一种。GitHub 自动生成的 Source code 压缩包仅供查阅源码。
 
-`r2` 是打包修订号，已安装 1.0.0 的站点无需重装。
+保留上一版完整报告、定时设置和未结束的批次。升级时为巡检表添加自增主键及批次索引，需有修改表结构的权限。升级后核对上次报告和定时设置，再运行一次巡检。
 
 ## 版本概览
 
