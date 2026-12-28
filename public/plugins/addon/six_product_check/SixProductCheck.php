@@ -25,7 +25,7 @@ class SixProductCheck extends \app\common\lib\Plugin
         $revision=null;
         try {
             if ((new \app\admin\model\PluginModel())->checkPlugin('SixProductCheck','addon')) {
-                Reports::step(true,'',$revision);
+                Reports::step(['cron'=>true],$revision);
             }
         } catch (\Throwable $e) {
             error_log('SixProductCheck: scheduled inspection failed');

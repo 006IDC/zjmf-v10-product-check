@@ -12,7 +12,7 @@ for path in (root/prefix).rglob('*'):
     if path.is_file():
         if path.suffix not in ('.php','.html','.js') or path.name.startswith('.'): raise ValueError(path)
         files[path.relative_to(root).as_posix()]=path.read_bytes()
-for name in ['LICENSE','README.md','CHANGELOG.md','docs/INSTALLATION.md','tools/build.py','tests/check.php']:
+for name in ['LICENSE','README.md','CHANGELOG.md','docs/INSTALLATION.md','tools/build.py','tests/check.php','tests/admin.php']:
     files[name]=(root/name).read_bytes()
 def sha(b): return hashlib.sha256(b).hexdigest()
 for name,b in files.items():
