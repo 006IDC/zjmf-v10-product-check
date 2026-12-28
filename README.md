@@ -1,10 +1,12 @@
 # V10 商品巡检插件 · 开源版
 
+本次仅修订 GitHub 安装包，插件版本仍为 1.0.0。已安装同版本的站点无需操作。后续有兼容新版时，请通过智简魔方后台「应用 → 应用列表 → 其他应用升级」更新。
+
 ## 产品介绍
 
 找出已展示却可能无法购买的商品。管理员可以先看受阻项，再按商品查看原因和处理建议。商品和库存始终由 V10 及原模块管理。
 
-[下载 1.0.0 手动安装包](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.0/six_product_check-1.0.0.zip) · [版本与校验值](https://github.com/006IDC/zjmf-v10-product-check/releases/tag/v1.0.0) · [反馈问题](https://github.com/006IDC/zjmf-v10-product-check/issues)
+[下载 1.0.0 手动安装包](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.0-r2/six_product_check-1.0.0.zip) · [版本与校验值](https://github.com/006IDC/zjmf-v10-product-check/releases/tag/v1.0.0-r2) · [反馈问题](https://github.com/006IDC/zjmf-v10-product-check/issues)
 
 [智简魔方应用市场 #2855](https://my.idcsmart.com/shop/shop_detail.html?id=2855) 通过审核后开放。页面不可用时请从上方下载手动安装包。GitHub 自动生成的 Source code 压缩包供阅读源码使用。
 
