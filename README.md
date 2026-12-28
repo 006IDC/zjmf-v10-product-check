@@ -1,18 +1,18 @@
-# V10 商品巡检插件 · 开源版
-
-本次仅修订 GitHub 安装包，插件版本仍为 1.0.0。已安装同版本的站点无需操作。后续有兼容新版时，请通过智简魔方后台「应用 → 应用列表 → 其他应用升级」更新。
-
-## 产品介绍
+# 智简魔方 V10 · 商品巡检
 
 找出已展示却可能无法购买的商品。管理员可以先看受阻项，再按商品查看原因和处理建议。商品和库存始终由 V10 及原模块管理。
 
-[下载 1.0.0 手动安装包](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.0-r2/six_product_check-1.0.0.zip) · [版本与校验值](https://github.com/006IDC/zjmf-v10-product-check/releases/tag/v1.0.0-r2) · [反馈问题](https://github.com/006IDC/zjmf-v10-product-check/issues)
+适用版本 **V10 10.7.5** · 应用版本 **1.0.0** · 应用标识 `SixProductCheck` · [MIT 许可](LICENSE)
 
-[智简魔方应用市场 #2855](https://my.idcsmart.com/shop/shop_detail.html?id=2855) 通过审核后开放。页面不可用时请从上方下载手动安装包。GitHub 自动生成的 Source code 压缩包供阅读源码使用。
+[智简魔方应用市场 #2855](https://my.idcsmart.com/shop/shop_detail.html?id=2855) · [下载首装包 1.0.0-r2](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.0-r2/six_product_check-1.0.0.zip) · [SHA-256 校验](https://github.com/006IDC/zjmf-v10-product-check/releases/download/v1.0.0-r2/SHA256SUMS.txt) · [提交问题](https://github.com/006IDC/zjmf-v10-product-check/issues)
+
+首次安装可从应用市场获取，也可按下文手动安装 GitHub 首装包。两种方式任选一种。GitHub 自动生成的 Source code 压缩包仅供查阅源码。
+
+`r2` 是打包修订号，已安装 1.0.0 的站点无需重装。
 
 ## 版本概览
 
-1.0.0 首装版，适配目标为智简魔方业务系统 V10 10.7.5，使用默认后台。官方 10.7.5 安装器要求 PHP 7.4.x、MySQL 5.7.x 和 ionCube 等扩展，以安装环境检测全部通过为准。插件标识 `SixProductCheck`，后台入口为「应用 → 商品巡检」。
+使用 V10 默认后台。官方 10.7.5 安装器要求 PHP 7.4.x、MySQL 5.7.x 和 ionCube 等扩展，以安装环境检测全部通过为准。插件标识 `SixProductCheck`，后台入口为「应用 → 商品巡检」。
 
 ## 主要功能
 
@@ -22,9 +22,15 @@
 
 仅检查本地记录。代理商品和未适配模块只检查基础项。结果不能证明实际下单成功，也不代表上游实时库存。不会修改商品、下单、收款、自动修复或外发数据。
 
-## 使用与升级
+## 首次使用
 
-按[安装及复查指南](docs/INSTALLATION.md)操作。新装默认关闭定时巡检。没有旧版升级路径，已有同名目录时先停止安装并核实。卸载会清空插件设置和报告。
+按[安装及复查指南](docs/INSTALLATION.md)操作。新装默认关闭定时巡检。本首装包不提供旧版迁移，已有同名目录时先停止安装并核实。卸载会清空插件设置和报告。
+
+## 已安装站点如何升级
+
+1. 确认站点已获授权，在 V10 后台打开「应用 → 应用列表 → 其他应用升级」。只选择标识为 `SixProductCheck`、支持当前版本升级且兼容本站的更高版本。
+2. 没有更新提示时，请先核对授权、安装来源和版本。请勿直接覆盖、降级或卸载重装。自装版、改装版或来源不明的同名应用，请先确认迁移方案。
+3. 升级前备份站点文件及数据库，先在测试站验证。通过上述入口升级后，确认后台显示目标版本。核对定时设置和最近一份报告，手动巡检一次并复查异常商品。
 
 ## 版本演进
 
