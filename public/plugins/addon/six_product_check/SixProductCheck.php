@@ -6,7 +6,7 @@ use addon\six_product_check\logic\Reports;
 class SixProductCheck extends \app\common\lib\Plugin
 {
     public $info=[
-        'name'=>'SixProductCheck','title'=>'商品巡检','author'=>'006IDC','version'=>'1.0.0',
+        'name'=>'SixProductCheck','title'=>'商品巡检','author'=>'006IDC','version'=>'1.0.1',
         'description'=>'检查商品库存、展示价格和模块配置，按商品给出复查建议。仅保存最近一次完整报告。卸载删除巡检记录和定时设置。'
     ];
 
@@ -25,7 +25,7 @@ class SixProductCheck extends \app\common\lib\Plugin
         $revision=null;
         try {
             if ((new \app\admin\model\PluginModel())->checkPlugin('SixProductCheck','addon')) {
-                Reports::step(true,'',$revision);
+                Reports::step(['cron'=>true],$revision);
             }
         } catch (\Throwable $e) {
             error_log('SixProductCheck: scheduled inspection failed');

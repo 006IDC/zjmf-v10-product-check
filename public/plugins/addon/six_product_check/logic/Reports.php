@@ -10,12 +10,42 @@ final class Reports
 
     private static function table() { return Db::name(self::TABLE); }
 
-    public static function install()
+    private static function tableName(): string
     {
         $name=self::table()->getTable();
+        if (!preg_match('/^[a-zA-Z0-9_]+$/D',$name)) throw new \RuntimeException('巡检表前缀无效');
+        return "`{$name}`";
+    }
+
+    public static function install()
+    {
+        $name=self::tableName();
+        $primary="BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '记录序号'";
+        $key="VARCHAR(48) NOT NULL DEFAULT '' COMMENT '状态键或报告分片键'";
+        $generation="VARCHAR(32) NOT NULL DEFAULT '' COMMENT '报告批次或状态标记'";
+        $body="MEDIUMTEXT NOT NULL COMMENT '巡检设置、进度或报告分片 JSON'";
+        $indexes="PRIMARY KEY (row_id), UNIQUE KEY uk_record (id), KEY idx_generation (generation)";
         Db::execute("CREATE TABLE IF NOT EXISTS {$name} (
-            id VARCHAR(48) PRIMARY KEY, generation VARCHAR(32) NOT NULL, body MEDIUMTEXT NOT NULL
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            row_id {$primary}, id {$key}, generation {$generation}, body {$body}, {$indexes}
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品巡检状态与报告'");
+
+        // Keep the state key and every report fragment addressable during upgrades from 1.0.0.
+        $fields=array_column(Db::query("SHOW FULL COLUMNS FROM {$name}"), null, 'Field');
+        if (!isset($fields['row_id'])) {
+            if (array_keys($fields)!==['id','generation','body'] ||
+                $fields['id']['Key']!=='PRI' || $fields['id']['Type']!=='varchar(48)' ||
+                $fields['generation']['Type']!=='varchar(32)' || $fields['body']['Type']!=='mediumtext') {
+                throw new \RuntimeException('巡检表结构与旧版不符，升级已停止');
+            }
+            Db::execute("ALTER TABLE {$name} DROP PRIMARY KEY,
+                ADD COLUMN row_id {$primary} FIRST, MODIFY COLUMN id {$key},
+                MODIFY COLUMN generation {$generation}, MODIFY COLUMN body {$body},
+                ADD PRIMARY KEY (row_id), ADD UNIQUE KEY uk_record (id),
+                ADD KEY idx_generation (generation), COMMENT='商品巡检状态与报告'");
+        } elseif ($fields['row_id']['Key']!=='PRI' || $fields['row_id']['Extra']!=='auto_increment' ||
+            ($fields['id']['Key']??'')!=='UNI' || !isset($fields['generation'],$fields['body'])) {
+            throw new \RuntimeException('巡检表主键或字段不完整，升级已停止');
+        }
         if (!self::table()->where('id','state')->find()) {
             self::table()->insert(['id'=>'state','generation'=>'state','body'=>json_encode([
                 'hours'=>0,'finished'=>0,'active'=>'','building'=>'','cursor'=>0,'done'=>0,
@@ -26,7 +56,7 @@ final class Reports
 
     public static function uninstall()
     {
-        $name=self::table()->getTable();
+        $name=self::tableName();
         Db::execute("DROP TABLE IF EXISTS {$name}");
     }
 
@@ -62,9 +92,17 @@ final class Reports
         });
     }
 
-    // One bounded transaction per tick. Readers continue seeing the prior complete generation.
-    public static function step(bool $cron=false, string $resume='', ?int &$revision=null): array
+    /**
+     * Run one batch while readers continue seeing the prior complete report.
+     * @param array $options Internal cron flag or manual resume token
+     * @param int|null $revision Locked state revision for failure reporting after rollback
+     * @return array Batch progress, or an empty array if no scheduled run is due
+     */
+    public static function step(array $options=[], ?int &$revision=null): array
     {
+        $cron=!empty($options['cron']);
+        $resume=array_key_exists('resume',$options) ? $options['resume'] : '';
+        if (!is_string($resume)) throw new \InvalidArgumentException('巡检批次无效');
         return Db::transaction(static function () use ($cron,$resume,&$revision) {
             $s=self::state(true);
             $revision=$s['revision']??0;
